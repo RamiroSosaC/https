@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering HTTP & HTTPS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-text { background: linear-gradient(90deg, #22d3ee, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .step-card { border-left: 4px solid #38bdf8; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans leading-relaxed">
+
+    <div class="max-w-5xl mx-auto p-6">
+        <header class="text-center py-10">
+            <h1 class="text-5xl font-extrabold mb-4 gradient-text">HTTP vs HTTPS</h1>
+            <p class="text-xl text-slate-400 font-light">Guía Interactiva sobre Criptografía y Seguridad Web</p>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-2 mb-10">
+            <button onclick="showTab('teoria')" class="px-6 py-2 rounded-full bg-slate-800 hover:bg-cyan-600 transition font-bold border border-cyan-500/30">1. Conceptos Base</button>
+            <button onclick="showTab('simulador')" class="px-6 py-2 rounded-full bg-slate-800 hover:bg-cyan-600 transition font-bold border border-cyan-500/30">2. Laboratorio MITM</button>
+            <button onclick="showTab('crypto')" class="px-6 py-2 rounded-full bg-slate-800 hover:bg-cyan-600 transition font-bold border border-cyan-500/30">3. Criptografía</button>
+            <button onclick="showTab('ejemplos')" class="px-6 py-2 rounded-full bg-slate-800 hover:bg-cyan-600 transition font-bold border border-cyan-500/30">4. Casos Reales</button>
+        </nav>
+
+        <div id="teoria" class="tab-content active space-y-8 animate-in fade-in duration-500">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                    <h2 class="text-2xl font-bold text-cyan-400 mb-4">¿Qué es HTTP?</h2>
+                    <p class="mb-4 text-slate-300">HTTP (Hypertext Transfer Protocol) es el lenguaje que usa tu navegador para pedir una web al servidor. <b>El problema:</b> Los datos viajan en "texto plano".</p>
+                    <blockquote class="border-l-4 border-red-500 pl-4 py-2 bg-red-500/10 text-sm">
+                        <b>Analogía:</b> Es como enviar una postal por correo. El cartero, el jefe de la oficina postal y cualquiera que toque la carta puede leer lo que escribiste.
+                    </blockquote>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                    <h2 class="text-2xl font-bold text-green-400 mb-4">¿Qué es HTTPS?</h2>
+                    <p class="mb-4 text-slate-300">Es la versión segura. La 'S' es de <b>Secure (TLS/SSL)</b>. Aquí los datos se encriptan antes de salir de tu computadora.</p>
+                    <blockquote class="border-l-4 border-green-500 pl-4 py-2 bg-green-500/10 text-sm">
+                        <b>Analogía:</b> Es como meter la carta en una caja fuerte blindada. Solo tú y el destinatario tienen la combinación.
+                    </blockquote>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 p-8 rounded-2xl border border-slate-800">
+                <h3 class="text-xl font-bold mb-4 text-cyan-300">Conceptos Clave que debes conocer:</h3>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="step-card p-4 bg-slate-800/50 rounded">
+                        <h4 class="font-bold text-white uppercase text-xs tracking-widest mb-2">Integridad</h4>
+                        <p class="text-sm">Garantiza que nadie modificó los datos en el camino (por ejemplo, cambiar un monto de transferencia).</p>
+                    </div>
+                    <div class="step-card p-4 bg-slate-800/50 rounded">
+                        <h4 class="font-bold text-white uppercase text-xs tracking-widest mb-2">Autenticidad</h4>
+                        <p class="text-sm">Prueba que el servidor es quien dice ser (que google.com es realmente Google).</p>
+                    </div>
+                    <div class="step-card p-4 bg-slate-800/50 rounded">
+                        <h4 class="font-bold text-white uppercase text-xs tracking-widest mb-2">Privacidad</h4>
+                        <p class="text-sm">Nadie más que el emisor y el receptor pueden entender el contenido del mensaje.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="simulador" class="tab-content space-y-6">
+            <div class="bg-slate-900 p-8 rounded-2xl text-center">
+                <h2 class="text-2xl font-bold mb-6">Simulador de Intercepción (Man-In-The-Middle)</h2>
+                <div class="flex justify-between items-center mb-10 max-w-2xl mx-auto relative">
+                    <div class="z-10 bg-slate-800 p-4 rounded-lg">💻<br><small>Tú</small></div>
+                    <div id="linea" class="absolute w-full h-1 bg-slate-700 top-1/2 -translate-y-1/2"></div>
+                    <div id="hacker-zone" class="z-10 bg-red-900/50 p-4 rounded-lg border-2 border-red-500 animate-pulse">🕵️‍♂️<br><small>Hacker</small></div>
+                    <div class="z-10 bg-slate-800 p-4 rounded-lg">☁️<br><small>Banco</small></div>
+                </div>
+                
+                <div class="space-y-4">
+                    <p id="packet-view" class="bg-black p-4 rounded font-mono text-green-500 border border-slate-700 min-h-[60px] flex items-center justify-center italic">[ Esperando transmisión... ]</p>
+                    <div class="flex gap-4">
+                        <button onclick="simulate(false)" class="flex-1 bg-red-600 p-3 rounded-xl font-bold hover:bg-red-700">Enviar por HTTP</button>
+                        <button onclick="simulate(true)" class="flex-1 bg-green-600 p-3 rounded-xl font-bold hover:bg-green-700">Enviar por HTTPS</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="crypto" class="tab-content space-y-6">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-slate-900 p-6 rounded-2xl">
+                    <h3 class="text-xl font-bold text-cyan-400 mb-4">Simétrica vs Asimétrica</h3>
+                    <ul class="space-y-4 text-sm">
+                        <li class="bg-slate-800 p-3 rounded"><b>Simétrica:</b> Se usa la misma llave para cerrar y abrir. Es rápida pero arriesgada: ¿Cómo le das la llave al otro sin que la roben?</li>
+                        <li class="bg-slate-800 p-3 rounded"><b>Asimétrica (Pública/Privada):</b> El servidor te da un candado abierto (Llave Pública). Tú cierras tu mensaje y solo él tiene la llave física (Privada) para abrirlo.</li>
+                    </ul>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-2xl flex flex-col justify-center items-center">
+                    <div id="key-icon" class="text-6xl mb-4 transition-all duration-500">🔑</div>
+                    <button onclick="toggleKey()" class="bg-cyan-500 text-slate-900 px-6 py-2 rounded font-bold">Probar Llaves</button>
+                    <p id="key-desc" class="mt-4 text-center text-sm">Haz clic para ver la diferencia visual entre llaves.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="ejemplos" class="tab-content">
+            <div class="bg-slate-900 p-8 rounded-2xl">
+                <h2 class="text-2xl font-bold mb-6">¿Cómo saber si estás seguro?</h2>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 p-4 bg-slate-800 rounded-lg">
+                        <span class="text-2xl">🔒</span>
+                        <div>
+                            <h4 class="font-bold text-green-400">El Candado</h4>
+                            <p class="text-sm">Indica que hay una conexión cifrada. Si haces clic, puedes ver el <b>Certificado Digital</b> emitido por una autoridad (como Let's Encrypt o DigiCert).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 bg-slate-800 rounded-lg">
+                        <span class="text-2xl">⚠️</span>
+                        <div>
+                            <h4 class="font-bold text-yellow-400">Sitio No Seguro</h4>
+                            <p class="text-sm">Ocurre cuando el sitio usa HTTP o su certificado ha expirado. Nunca metas contraseñas o tarjetas aquí.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function simulate(isSecure) {
+            const view = document.getElementById('packet-view');
+            view.classList.remove('italic', 'text-red-500', 'text-green-500');
+            
+            if(isSecure) {
+                view.innerText = "TRANSFERENCIA: 0x82nd91kz0a... [ENCRIPTADO]";
+                view.classList.add('text-green-500');
+                alert("El hacker capturó el paquete, ¡pero solo vio símbolos sin sentido!");
+            } else {
+                view.innerText = "TRANSFERENCIA: User: Juanito | Pass: 12345 | Monto: $500";
+                view.classList.add('text-red-500');
+                alert("¡EL HACKER ROBÓ TUS DATOS! El mensaje viajó en texto plano.");
+            }
+        }
+
+        let keyState = 0;
+        function toggleKey() {
+            const icon = document.getElementById('key-icon');
+            const desc = document.getElementById('key-desc');
+            keyState++;
+            if(keyState % 2 !== 0) {
+                icon.innerText = "📤 📥";
+                desc.innerHTML = "<b>Criptografía Asimétrica:</b> Dos llaves diferentes. Una para cifrar y otra para descifrar.";
+            } else {
+                icon.innerText = "🔑";
+                desc.innerHTML = "<b>Criptografía Simétrica:</b> Una sola llave para todo. Rápida pero difícil de compartir con seguridad.";
+            }
+        }
+    </script>
+</body>
+</html>
